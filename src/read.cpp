@@ -31,9 +31,7 @@ struct ShuffleResult {
     std::vector<std::vector<std::string>> train;
     std::vector<std::vector<std::string>> test;
 };
-ShuffleResult shuffle(std::vector<std::vector<std::string>> data) {
-    std::random_device rd;
-    std::mt19937 g(rd());
+ShuffleResult shuffle(std::vector<std::vector<std::string>> data, std::mt19937 g) {
     std::shuffle(data.begin(), data.end(), g);
     size_t train_size = static_cast<size_t>(data.size() * 0.8);
     return {
@@ -86,10 +84,12 @@ double eval_acc(std::vector<FeatureLabel>& test_fls, DecisionTree dt) {
 }
 int main() {
     std::vector<std::vector<std::string>> data = read_dataset();
-    ShuffleResult res = shuffle(data);
+    std::random_device rd;
+    std::mt19937 g(rd());
+    ShuffleResult res = shuffle(data, g);
     PreprocessResult train = preprocess(res.train);
-    DecisionTree dt = DecisionTree(train.feature_labels, train.mins, train.maxes);
-    dt.train(100, 50, 0, train.feature_labels.size());
+    DecisionTree dt = DecisionTree(train.feature_labels, train.mins, train.maxes, g);
+    dt.train(100, 1000, 100);
     PreprocessResult test = preprocess(res.test);
     std::cout << eval_acc(test.feature_labels, dt) << std::endl; 
 }
